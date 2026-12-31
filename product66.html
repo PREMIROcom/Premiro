@@ -10,165 +10,228 @@
 
     <script>
         /* ==========================================================
-           🔵 CHANGE ONLY THESE 4 LINES FOR EVERY PRODUCT
+           🔵 CHANGE ONLY THESE LINES FOR EVERY PRODUCT
            ========================================================== */
 
-        const PRODUCT_ID = "product66";   /* 🔵 CHANGE THIS for next product */
-        const PRODUCT_NAME = "Dior sauvage 5ml bottle";  /* 🔵 CHANGE THIS */
-        const PRODUCT_PRICE = 70;      /* 🔵 CHANGE THIS */
-        const inStock = true;         /* 🔵 true = in stock | false = sold out (pre-order) */
+        const PRODUCT_ID = "product56";   /* 🔵 CHANGE THIS for next product */
+        const PRODUCT_NAME = "Dior sauvage";  /* 🔵 CHANGE THIS */
+
+        const SIZE_OPTIONS = {
+            "5ml":   { price: 70,  imgNum: 1, inStock: true },
+            "100ml": { price: 500, imgNum: 2, inStock: false } /* 🔵 true = in stock | false = out of stock (pre-order) */
+        };
 
         /* ==========================================================
            DO NOT CHANGE ANYTHING BELOW THIS LINE
            ========================================================== */
     </script>
+
+    <style>
+        .size-btn {
+            padding: 8px 14px;
+            margin-right: 8px;
+            cursor: pointer;
+            border: 1px solid #333;
+            background: #fff;
+            color: #333;
+        }
+        .size-btn.active {
+            background: #333;
+            color: #fff;
+        }
+        .stock-status {
+            display: inline-block;
+            margin: 6px 0 10px;
+            padding: 4px 10px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 4px;
+        }
+        .stock-status.in-stock {
+            background: #e6f7ec;
+            color: #137333;
+        }
+        .stock-status.out-of-stock {
+            background: #fce8e6;
+            color: #c5221f;
+        }
+    </style>
 </head>
 
 <body style="font-family:Arial; padding:20px;">
 <div class="product-container">
-    <!-- Name & Price -->
+    <!-- Name, Stock Status & Price -->
     <h2 id="name"></h2>
+    <div id="stockStatus" class="stock-status"></div>
     <h3 id="price"></h3>
 
-   <!-- 🔵 CHANGE YOUR IMAGE LINKS ONLY -->
-<img id="img1" class="product-img" src="premro img/blue.jpg" alt="Dior sauvage 5ml bottle">
-<img id="img2" class="product-img" src="premro img/sauvage.webp" alt="Dior sauvage bottle">
+    <!-- 🔵 CHANGE YOUR IMAGE LINKS ONLY -->
+    <!-- PRODUCT 66 -->
+    <img id="img1" class="product-img" src="premro img/blue.jpg" alt="Dior sauvage 5ml bottle">
+    <img id="img2" class="product-img" src="premro img/sauvage.webp" alt="Dior sauvage bottle" style="display:none;">
 
     <!-- Image Switcher -->
     <div style="margin-top:10px;">
-        <a class="img" href="#img1" onclick="switchImg(1)">⬅ Previous IMG</a> |
-        <a class="img" href="#img2" onclick="switchImg(2)">Next IMG ➡ </a>
+        <a class="img" href="#img1" onclick="switchImg(1); return false;">⬅ Previous IMG</a> |
+        <a class="img" href="#img2" onclick="switchImg(2); return false;">Next IMG ➡</a>
+    </div>
+
+    <!-- Size Selector -->
+    <div id="size-selector" style="margin-top:14px;">
+        <strong>Size:</strong>
+        <button type="button" class="size-btn" onclick="selectSize(this, '5ml')">5 ml</button>
+        <button type="button" class="size-btn" onclick="selectSize(this, '100ml')">100 ml</button>
     </div>
 
     <div style="margin-top:10px">
         <button onclick="window.location.href='product65.html'" class="switcher">⬅ Previous product</button>
-        <!--
         
-        <button onclick="window.location.href='product53.html'" class="switcher">Next product ➡ </button>
-        -->
+        <button onclick="window.location.href='product67.html'" class="switcher">Next product ➡ </button>
+        
     </div>
 
-
-
     <!-- Buttons -->
-    <div id="buttons">
+    <div id="buttons" style="margin-top:14px;">
         <!-- IN STOCK BUTTONS -->
         <button class="add-tocart" id="addCartBtn" style="display:none;">Add to Cart</button>
         <button class="add-tocart buy-now" id="buyNowBtn" style="display:none;">BUY NOW</button>
-        
+
         <!-- OUT OF STOCK BUTTON -->
         <button class="add-tocart" id="preorderBtn" style="display:none;">Pre-Order</button>
     </div>
 </div>
+
 <script>
-
     let currentSize = "";
+    let activeImgNum = 1;
 
-// 1. Visual Selection Function
-function selectSize(button, size) {
-    // Remove 'active' class from all buttons
-    document.querySelectorAll('.size-btn').forEach(btn => btn.classList.remove('active'));
-    // Add 'active' class to clicked button
-    button.classList.add('active');
-    // Save the size
-    currentSize = size;
-}
-
-// 2. Updated Add to Cart Function
-function addToCart(id, name, price, image) {
-    if (currentSize === "") {
-        alert("Please select a size first!");
-        return;
-    }
-
-    let cart = JSON.parse(localStorage.getItem("cart")) || [];
-    
-    // Check if item WITH THIS SIZE already exists
-    let existingItem = cart.find(item => item.id === id && item.size === currentSize);
-
-    if (existingItem) {
-        existingItem.qty += 1;
-    } else {
-        cart.push({
-            id: id,
-            name: name,
-            price: price,
-            image: image,
-            size: currentSize,
-            qty: 1
-        });
-    }
-
-    localStorage.setItem("cart", JSON.stringify(cart));
-    alert(name + " (" + currentSize + ") added to cart!");
-}
-    /* Insert name + price into page */
-    document.getElementById("name").innerText = PRODUCT_NAME;
-    document.getElementById("price").innerText = "Price: " + PRODUCT_PRICE + " EGP";
-
-    /* Image switcher function */
     function switchImg(imgNum) {
+        activeImgNum = imgNum;
         document.getElementById("img1").style.display = imgNum === 1 ? "block" : "none";
         document.getElementById("img2").style.display = imgNum === 2 ? "block" : "none";
     }
 
-    /* Show correct buttons (Add to Cart + Buy Now OR Pre-order) */
+    function getSelectedImageSrc() {
+        return document.getElementById(activeImgNum === 2 ? "img2" : "img1").src;
+    }
+
+    function getActivePrice() {
+        if (currentSize && SIZE_OPTIONS[currentSize]) {
+            return SIZE_OPTIONS[currentSize].price;
+        }
+        return SIZE_OPTIONS["5ml"].price;
+    }
+
+    function isCurrentSizeInStock() {
+        if (currentSize && SIZE_OPTIONS[currentSize]) {
+            return SIZE_OPTIONS[currentSize].inStock !== false;
+        }
+        return Object.values(SIZE_OPTIONS).some(opt => opt.inStock !== false);
+    }
+
+    function updatePriceDisplay() {
+        const priceEl = document.getElementById("price");
+        if (currentSize && SIZE_OPTIONS[currentSize]) {
+            priceEl.innerText = "Price: " + SIZE_OPTIONS[currentSize].price + " EGP";
+        } else {
+            priceEl.innerText = "Price: " + SIZE_OPTIONS["5ml"].price + " EGP - " + SIZE_OPTIONS["100ml"].price + " EGP";
+        }
+    }
+
+    // 1. Visual Selection Function + Price, Stock & Photo
+    function selectSize(button, size) {
+        if (!SIZE_OPTIONS[size]) return;
+
+        document.querySelectorAll('.size-btn').forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+        currentSize = size;
+
+        updatePriceDisplay();
+        updateButtons();
+        switchImg(SIZE_OPTIONS[size].imgNum);
+    }
+
+    // 2. Add to Cart Function
+    function addToCart(id, name, price, image, clearCartFirst = false) {
+        if (currentSize === "") {
+            alert("Please select a size first!");
+            return false;
+        }
+
+        let cart = clearCartFirst ? [] : (JSON.parse(localStorage.getItem("cart")) || []);
+        let existingItem = cart.find(item => item.id === id && item.size === currentSize);
+
+        if (existingItem) {
+            existingItem.qty += 1;
+            existingItem.price = price;
+        } else {
+            cart.push({
+                id: id,
+                name: name,
+                price: price,
+                image: image,
+                size: currentSize,
+                qty: 1
+            });
+        }
+
+        localStorage.setItem("cart", JSON.stringify(cart));
+        return true;
+    }
+
+    document.getElementById("name").innerText = PRODUCT_NAME;
+    updatePriceDisplay();
+
     function updateButtons() {
         const addBtn = document.getElementById("addCartBtn");
         const buyBtn = document.getElementById("buyNowBtn");
         const preBtn = document.getElementById("preorderBtn");
+        const statusEl = document.getElementById("stockStatus");
 
-        if (inStock === false) {
-            // OUT OF STOCK - Hide both buttons, show pre-order
+        const inStockNow = isCurrentSizeInStock();
+
+        if (!inStockNow) {
             addBtn.style.display = "none";
             buyBtn.style.display = "none";
             preBtn.style.display = "block";
             document.body.classList.add('out-of-stock');
+            statusEl.className = "stock-status out-of-stock";
+            statusEl.innerText = currentSize ? `OUT OF STOCK (${currentSize})` : "OUT OF STOCK";
         } else {
-            // IN STOCK - Show both buttons, hide pre-order
             addBtn.style.display = "block";
             buyBtn.style.display = "block";
             preBtn.style.display = "none";
             document.body.classList.remove('out-of-stock');
+            statusEl.className = "stock-status in-stock";
+            statusEl.innerText = currentSize ? `IN STOCK (${currentSize})` : "IN STOCK";
         }
     }
-    
-    // Call the function when page loads
+
     updateButtons();
 
     /* Add to Cart Button */
     document.getElementById("addCartBtn").onclick = function () {
-        addToCart(PRODUCT_ID, PRODUCT_NAME, PRODUCT_PRICE, document.getElementById("img1").src);
+        const price = getActivePrice();
+        if (addToCart(PRODUCT_ID, PRODUCT_NAME, price, getSelectedImageSrc(), false)) {
+            alert(PRODUCT_NAME + " (" + currentSize + " - " + price + " EGP) added to cart!");
+        }
     };
 
-    /* Buy Now Button - Updated */
-document.getElementById("buyNowBtn").onclick = function () {
-    // 1. Add to cart
-    addToCart(PRODUCT_ID, PRODUCT_NAME, PRODUCT_PRICE, document.getElementById("img1").src);
-    
-    // 2. Immediate redirect (no delay needed now because addToCart is fast)
-    // Make sure the file name matches your checkout file exactly!
-    window.location.href = 'chek out.html'; 
-};
+    /* Buy Now Button */
+    document.getElementById("buyNowBtn").onclick = function () {
+        const price = getActivePrice();
+        if (addToCart(PRODUCT_ID, PRODUCT_NAME, price, getSelectedImageSrc(), true)) {
+            window.location.href = 'chek out.html';
+        }
+    };
 
     /* Pre-order Button */
     document.getElementById("preorderBtn").onclick = function () {
-        addToCart(PRODUCT_ID + "-preorder", PRODUCT_NAME + " (Pre-Order)", PRODUCT_PRICE, document.getElementById("img1").src);
+        const price = getActivePrice();
+        if (addToCart(PRODUCT_ID + "-preorder", PRODUCT_NAME + " (Pre-Order)", price, getSelectedImageSrc(), false)) {
+            alert(PRODUCT_NAME + " (" + currentSize + " - " + price + " EGP) pre-order added to cart!");
+        }
     };
-
-    /* Add to Cart Button */
-document.getElementById("addCartBtn").onclick = function () {
-    // False means: "Don't clear the cart, just add this"
-    addToCart(PRODUCT_ID, PRODUCT_NAME, PRODUCT_PRICE, document.getElementById("img1").src, false);
-    alert("Added to cart!"); 
-};
-
-/* Buy Now Button */
-document.getElementById("buyNowBtn").onclick = function () {
-    // True means: "Clear everything else, I only want this item"
-    addToCart(PRODUCT_ID, PRODUCT_NAME, PRODUCT_PRICE, document.getElementById("img1").src, true);
-    window.location.href = 'chek out.html'; 
-};
 </script>
 </body>
 </html>
